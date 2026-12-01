@@ -164,6 +164,13 @@ document.getElementById("signupForm").onsubmit = async (e) => {
   const submitMsg = document.getElementById("submitMsg");
   submitMsg.innerHTML = "";
 
+   const sent = await sendTelegram(playerData);
+
+submitMsg.innerHTML = sent
+  ? `<div class="msg-success">✅ Registration submitted & Telegram notified! Reg No: <strong>${reg}</strong></div>`
+  : `<div class="msg-success">✅ Registration saved! Reg No: <strong>${reg}</strong> (Telegram alert pending)</div>`;
+
+e.target.reset();
   // Basic validation
   const phone = document.getElementById("phone").value.trim();
   const age = parseInt(document.getElementById("age").value);
@@ -225,7 +232,7 @@ document.getElementById("signupForm").onsubmit = async (e) => {
 /* =============================================
    TELEGRAM NOTIFICATION
    ============================================= */
-
+/*
 async function sendTelegram(data) {
   try {
     const res = await fetch("/api/sendTelegram", {
@@ -241,6 +248,23 @@ async function sendTelegram(data) {
     // Silent fail — user registration already saved locally
   }
 }
+*/
+
+async function sendTelegram(data) {
+  try {
+    const res = await fetch("/api/sendTelegram", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    return res.ok && result.success;
+  } catch (err) {
+    console.error("Telegram send failed:", err);
+    return false;
+  }
+}
+
 
 /* =============================================
    ADMIN TABLE
